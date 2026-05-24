@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/app/api/auth/options';
-import clientPromise from '@/lib/mongodb';
+import getMongoClientPromise from '@/lib/mongodb';
 import { ISubdomainScan } from '@/lib/schemas';
 import dns from 'dns';
 import { promisify } from 'util';
@@ -112,7 +112,7 @@ export async function POST(req: NextRequest) {
 
     const subdomainsData = await findSubdomainsWithIPs(domain);
 
-    const client = await clientPromise;
+    const client = await getMongoClientPromise();
     const db = client.db();
 
     const scanRecord: ISubdomainScan = {

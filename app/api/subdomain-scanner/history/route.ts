@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/app/api/auth/options';
 
-import clientPromise from '@/lib/mongodb';
+import getMongoClientPromise from '@/lib/mongodb';
 
 export const runtime = 'nodejs';
 
@@ -17,7 +17,7 @@ export async function GET(req: NextRequest) {
       );
     }
     
-    const client = await clientPromise;
+    const client = await getMongoClientPromise();
     const db = client.db();
     
     const scans = await db.collection('subdomainScans')

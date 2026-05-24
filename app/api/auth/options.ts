@@ -1,15 +1,5 @@
 import GoogleProvider from "next-auth/providers/google"
-import { MongoClient } from "mongodb"
-
-let client: MongoClient
-let clientPromise: Promise<MongoClient>
-
-if (!process.env.MONGO_URI) {
-    clientPromise = Promise.reject(new Error("Please add your Mongo URI to .env file"))
-} else {
-    client = new MongoClient(process.env.MONGO_URI)
-    clientPromise = client.connect()
-}
+import getMongoClientPromise from "@/lib/mongodb"
 
 export const authOptions = {
     providers: [
@@ -21,7 +11,7 @@ export const authOptions = {
     callbacks: {
         async signIn({ user, account, profile }: any) {
             try {
-                const mongoClient = await clientPromise
+                const mongoClient = await getMongoClientPromise()
                 const db = mongoClient.db()
                 const usersCollection = db.collection("users")
                 
@@ -48,7 +38,7 @@ export const authOptions = {
         async session({ session, token }: any) {
             if (session.user) {
                 try {
-                    const mongoClient = await clientPromise
+                    const mongoClient = await getMongoClientPromise()
                     const db = mongoClient.db()
                     const usersCollection = db.collection("users")
                     

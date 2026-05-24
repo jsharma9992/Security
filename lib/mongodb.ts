@@ -1,27 +1,36 @@
 import { MongoClient } from 'mongodb'
 //Get-Service -Name MongoDB  to start the mongodb
 
-const uri = process.env.MONGO_URI
+const uri = process.env.MONGO_URI || process.env.MONGODB_URI
 const options = {}
 
-let client
-let clientPromise: Promise<MongoClient>
+let client: MongoClient
+let clientPromise: Promise<MongoClient> | undefined
 
-if (!uri) {
-    clientPromise = Promise.reject(new Error('Please add your Mongo URI to .env.local'))
-} else if (process.env.NODE_ENV === 'development') {
-    const globalWithMongo = global as typeof globalThis & {
-        _mongoClientPromise?: Promise<MongoClient>
+export function getMongoClientPromise(): Promise<MongoClient> {
+    if (!uri) {
+        throw new Error('Please set MONGO_URI (or MONGODB_URI) in your environment variables')
     }
 
-    if (!globalWithMongo._mongoClientPromise) {
+    if (process.env.NODE_ENV === 'development') {
+        const globalWithMongo = global as typeof globalThis & {
+            _mongoClientPromise?: Promise<MongoClient>
+        }
+
+        if (!globalWithMongo._mongoClientPromise) {
+            client = new MongoClient(uri, options)
+            globalWithMongo._mongoClientPromise = client.connect()
+        }
+
+        return globalWithMongo._mongoClientPromise
+    }
+
+    if (!clientPromise) {
         client = new MongoClient(uri, options)
-        globalWithMongo._mongoClientPromise = client.connect()
+        clientPromise = client.connect()
     }
-    clientPromise = globalWithMongo._mongoClientPromise
-} else {
-    client = new MongoClient(uri, options)
-    clientPromise = client.connect()
+
+    return clientPromise
 }
 
-export default clientPromise
+export default getMongoClientPromise

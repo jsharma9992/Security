@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/app/api/auth/options';
-import clientPromise from '@/lib/mongodb';
+import getMongoClientPromise from '@/lib/mongodb';
 import { ObjectId } from 'mongodb';
 
 export const runtime = 'nodejs';
@@ -29,7 +29,7 @@ export async function GET(
       );
     }
     
-    const client = await clientPromise;
+    const client = await getMongoClientPromise();
     const db = client.db();
     
     const scan = await db.collection('subdomainScans').findOne({
