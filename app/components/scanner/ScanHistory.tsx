@@ -2,6 +2,7 @@
 
 import { useState, useEffect, forwardRef, useImperativeHandle, ForwardedRef } from 'react';
 import { useSession } from 'next-auth/react';
+import { useRouter } from 'next/navigation';
 
 interface ScanHistoryItem {
   id: string;
@@ -32,6 +33,7 @@ const ScanHistory = forwardRef<ScanHistoryRefHandle, {}>(function ScanHistory(
   ref: ForwardedRef<ScanHistoryRefHandle>
 ) {
   const { data: session } = useSession();
+  const router = useRouter();
   const [scans, setScans] = useState<ScanHistoryItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [currentPage, setCurrentPage] = useState(1);
@@ -95,8 +97,7 @@ const ScanHistory = forwardRef<ScanHistoryRefHandle, {}>(function ScanHistory(
   };
   
   const handleViewDetails = (id: string) => {
-    // window.open(`/scanner/details/${id}`, '_blank');
-    window.location.href = `/scanner/details/${id}`;
+    router.push(`/scanner/details/${id}`);
   };
   
   const toggleExpand = (id: string) => {
@@ -107,13 +108,17 @@ const ScanHistory = forwardRef<ScanHistoryRefHandle, {}>(function ScanHistory(
   };
   
   return (
-    <div className="bg-white rounded-xl shadow-md transition-all hover:shadow-lg">
-      <div className="p-6 border-b border-gray-200">
+    <div className="glass-card overflow-hidden transition-all duration-300 relative">
+      <div className="absolute -right-12 -top-12 w-32 h-32 rounded-full bg-[var(--color-primary-glow)] filter blur-2xl pointer-events-none"></div>
+      
+      <div className="p-5 border-b border-[var(--color-border)] relative">
         <div className="flex justify-between items-center">
-          <h3 className="text-lg font-semibold text-gray-800">Recent Scans</h3>
+          <h3 className="text-lg font-bold text-[var(--color-text-primary)] tracking-tight">
+            Recent Scans
+          </h3>
           <button 
             onClick={() => fetchHistory(1)}
-            className="p-2 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-600 transition-colors"
+            className="p-2 rounded-lg bg-[rgba(255,255,255,0.04)] border border-[var(--color-border)] text-[var(--color-primary-light)] hover:text-[var(--color-primary)] hover:border-[var(--color-primary-glow)] transition-all duration-200"
             aria-label="Refresh scan history"
           >
             <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
@@ -124,131 +129,137 @@ const ScanHistory = forwardRef<ScanHistoryRefHandle, {}>(function ScanHistory(
       </div>
 
       {loading && (
-        <div className="p-8 text-center">
-          <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
-          <p className="mt-2 text-sm text-gray-500">Loading history...</p>
+        <div className="p-8 text-center flex flex-col items-center justify-center">
+          <div className="spinner spinner-sm mb-3"></div>
+          <p className="text-sm text-[var(--color-text-secondary)]">Loading history...</p>
         </div>
       )}
 
       {!loading && scans.length === 0 && (
-        <div className="p-8 text-center">
-          <svg xmlns="http://www.w3.org/2000/svg" className="h-12 w-12 mx-auto text-gray-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+        <div className="p-8 text-center flex flex-col items-center justify-center">
+          <svg xmlns="http://www.w3.org/2000/svg" className="h-10 w-10 text-[var(--color-text-muted)] mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
-          <p className="mt-2 text-sm text-gray-500">No scan history yet</p>
+          <p className="text-sm text-[var(--color-text-secondary)]">No scan history yet</p>
         </div>
       )}
 
       {!loading && scans.length > 0 && (
-        <div className="divide-y divide-gray-200 max-h-[calc(100vh-20rem)] overflow-y-auto">
+        <div className="divide-y divide-[var(--color-border)] max-h-[calc(100vh-22rem)] overflow-y-auto">
           {scans.map(scan => (
             <div key={scan.id} className="transition-all duration-200">
               <div 
-                className="p-4 hover:bg-gray-50 cursor-pointer transition-colors duration-200"
+                className="p-4 hover:bg-[rgba(255,255,255,0.02)] cursor-pointer transition-colors duration-200"
                 onClick={() => toggleExpand(scan.id)}
               >
-                <div className="flex items-center justify-between">
-                    <div className="flex items-center space-x-4">
+                <div className="flex items-start justify-between gap-4">
+                  <div className="flex items-start space-x-3 min-w-0 flex-1">
                     <a 
                       href={scan.url} 
                       target="_blank" 
                       rel="noopener noreferrer" 
-                      className="text-blue-600 hover:underline"
+                      className="text-[var(--color-primary-light)] hover:text-[var(--color-primary)] transition-colors mt-0.5"
                       onClick={(e) => e.stopPropagation()}
                     >
-                      <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                      <svg xmlns="http://www.w3.org/2000/svg" className="h-4.5 w-4.5" viewBox="0 0 20 20" fill="currentColor">
                         <path fillRule="evenodd" d="M12.586 4.586a2 2 0 112.828 2.828l-3 3a2 2 0 01-2.828 0 1 1 0 00-1.414 1.414 4 4 0 005.656 0l3-3a4 4 0 00-5.656-5.656l-1.5 1.5a1 1 0 101.414 1.414l1.5-1.5zm-5 5a2 2 0 012.828 0 1 1 0 101.414-1.414 4 4 0 00-5.656 0l-3 3a4 4 0 105.656 5.656l1.5-1.5a1 1 0 10-1.414-1.414l-1.5 1.5a2 2 0 11-2.828-2.828l3-3z" clipRule="evenodd" />
                       </svg>
                     </a>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium text-gray-900 truncate">{scan.url}</p>
-                      <p className="text-sm text-gray-500 truncate">{new Date(scan.scanDate).toLocaleString()}</p>
-                      <div className="flex flex-wrap gap-1 mt-1">
-                        {scan.categories.slice(0, 3).map((category, idx) => (
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm font-semibold text-[var(--color-text-primary)] truncate hover:text-[var(--color-primary-light)] transition-colors">{scan.url}</p>
+                      <p className="text-xs text-[var(--color-text-secondary)] mt-0.5">{new Date(scan.scanDate).toLocaleString()}</p>
+                      <div className="flex flex-wrap gap-1 mt-2">
+                        {scan.categories.slice(0, 2).map((category, idx) => (
                           <span 
                             key={idx} 
-                            className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${getCategoryClass(category)}`}
+                            className={`badge ${getCategoryClass(category)}`}
                           >
                             {category}
                           </span>
                         ))}
-                        {scan.categories.length > 3 && (
-                          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
-                            +{scan.categories.length - 3} more
+                        {scan.categories.length > 2 && (
+                          <span className="badge badge-gray">
+                            +{scan.categories.length - 2} more
                           </span>
                         )}
                       </div>
                     </div>
-                    <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium ${
-                      scan.tech_count > 0 
-                        ? 'bg-blue-100 text-blue-800' 
-                        : 'bg-gray-100 text-gray-800'
-                    }`}>
-                      {scan.tech_count} technologies
-                    </span>
                   </div>
-                  <div className="flex items-center space-x-2 ml-4" onClick={(e) => e.stopPropagation()}>
-                    <button 
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleViewDetails(scan.id);
-                      }}
-                      className="p-1.5 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-600 transition-colors"
-                      title="View Details"
-                    >
-                      <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
-                        <path d="M10 12a2 2 0 100-4 2 2 0 000 4z" />
-                        <path fillRule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clipRule="evenodd" />
-                      </svg>
-                    </button>
-                    <button 
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleDeleteScan(scan.id);
-                      }}
-                      className="p-1.5 rounded-full bg-red-100 hover:bg-red-200 text-red-600 transition-colors"
-                      title="Delete Scan"
-                    >
-                      <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
-                        <path fillRule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clipRule="evenodd" />
-                      </svg>
-                    </button>
+                  
+                  <div className="flex flex-col items-end gap-2 shrink-0">
+                    <span className={`badge font-semibold ${
+                      scan.tech_count > 0 
+                        ? 'badge-orange animate-pulse-glow' 
+                        : 'badge-gray'
+                    }`}>
+                      {scan.tech_count} Tech
+                    </span>
+                    
+                    <div className="flex items-center space-x-1" onClick={(e) => e.stopPropagation()}>
+                      <button 
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleViewDetails(scan.id);
+                        }}
+                        className="p-1.5 rounded-lg bg-[rgba(255,255,255,0.04)] border border-[var(--color-border)] text-[var(--color-text-secondary)] hover:text-white hover:border-[var(--color-primary-glow)] transition-all"
+                        title="View Details"
+                      >
+                        <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor">
+                          <path d="M10 12a2 2 0 100-4 2 2 0 000 4z" />
+                          <path fillRule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clipRule="evenodd" />
+                        </svg>
+                      </button>
+                      <button 
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleDeleteScan(scan.id);
+                        }}
+                        className="p-1.5 rounded-lg bg-[rgba(239,68,68,0.05)] border border-[rgba(239,68,68,0.1)] text-[var(--color-danger)] hover:bg-[rgba(239,68,68,0.15)] hover:border-[rgba(239,68,68,0.3)] transition-all"
+                        title="Delete Scan"
+                      >
+                        <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor">
+                          <path fillRule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clipRule="evenodd" />
+                        </svg>
+                      </button>
+                    </div>
                   </div>
                 </div>
               </div>
 
               {expandedScans[scan.id] && scan.technologies && (
-                <div className="bg-gray-50 p-4 border-t border-gray-200 animate-fadeIn">
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div className="bg-[rgba(0,0,0,0.2)] p-4 border-t border-[var(--color-border)] animate-fadeIn">
+                  <div className="grid grid-cols-1 gap-3">
                     {Object.entries(scan.technologies).map(([category, techs]) => (
-                      <div key={category} className="bg-white rounded-lg shadow-sm p-3 border border-gray-200">
-                        <div className="flex items-center space-x-2 mb-2">
-                          <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${getCategoryClass(category)}`}>
+                      <div key={category} className="bg-[rgba(255,255,255,0.02)] rounded-xl p-3 border border-[var(--color-border)]">
+                        <div className="flex items-center justify-between mb-2">
+                          <span className={`badge ${getCategoryClass(category)}`}>
                             {category}
                           </span>
-                          <span className="text-xs text-gray-500">
-                            {techs.length} {techs.length === 1 ? 'technology' : 'technologies'}
+                          <span className="text-[10px] text-[var(--color-text-secondary)] font-medium">
+                            {techs.length} {techs.length === 1 ? 'tech' : 'techs'}
                           </span>
                         </div>
-                        <ul className="space-y-2">
+                        <ul className="space-y-1.5">
                           {techs.map((tech, index) => (
-                            <li key={index} className="flex items-start space-x-2">
-                              {tech.icon_url && (
-                                <img src={tech.icon_url} alt={tech.name} className="h-5 w-5 mt-0.5" />
-                              )}
-                              <div>
-                                <span className="text-sm font-medium text-gray-800">
+                            <li key={index} className="flex items-center justify-between text-xs">
+                              <div className="flex items-center space-x-2 min-w-0">
+                                {tech.icon_url ? (
+                                  <img src={tech.icon_url} alt="" className="h-4 w-4 shrink-0 rounded bg-white p-0.5" />
+                                ) : (
+                                  <span className="w-1.5 h-1.5 rounded-full bg-[var(--color-primary)] shrink-0"></span>
+                                )}
+                                <span className="font-semibold text-[var(--color-text-primary)] truncate">
                                   {tech.name}
-                                  {tech.version && (
-                                    <span className="ml-1 text-xs text-gray-500">v{tech.version}</span>
-                                  )}
                                 </span>
-                                {tech.confidence < 100 && (
-                                  <span className="ml-1 text-xs text-gray-500">
-                                    ({tech.confidence}%)
-                                  </span>
+                                {tech.version && (
+                                  <span className="text-[var(--color-text-muted)] font-mono shrink-0">v{tech.version}</span>
                                 )}
                               </div>
+                              {tech.confidence < 100 && (
+                                <span className="text-[var(--color-text-muted)] text-[10px] font-medium bg-[rgba(255,255,255,0.03)] px-1.5 py-0.5 rounded border border-[var(--color-border)] shrink-0">
+                                  {tech.confidence}%
+                                </span>
+                              )}
                             </li>
                           ))}
                         </ul>
@@ -263,15 +274,15 @@ const ScanHistory = forwardRef<ScanHistoryRefHandle, {}>(function ScanHistory(
       )}
 
       {!loading && totalPages > 1 && (
-        <div className="p-4 border-t border-gray-200">
-          <div className="flex justify-center items-center gap-2">
+        <div className="p-4 border-t border-[var(--color-border)] relative">
+          <div className="flex justify-center items-center gap-1.5">
             <button
               onClick={() => fetchHistory(currentPage - 1)}
               disabled={currentPage === 1}
-              className="p-2 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              className="p-1.5 rounded-lg bg-[rgba(255,255,255,0.04)] border border-[var(--color-border)] text-[var(--color-text-secondary)] hover:text-white disabled:opacity-30 disabled:cursor-not-allowed transition-all"
               aria-label="Previous page"
             >
-              <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+              <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
                 <path fillRule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" clipRule="evenodd" />
               </svg>
             </button>
@@ -280,11 +291,11 @@ const ScanHistory = forwardRef<ScanHistoryRefHandle, {}>(function ScanHistory(
               <button
                 key={page}
                 onClick={() => fetchHistory(page)}
-                className={`px-3 py-1 rounded-lg ${
+                className={`px-2.5 py-1 text-xs font-semibold rounded-lg transition-all ${
                   currentPage === page
-                    ? 'bg-blue-600 text-white'
-                    : 'bg-gray-100 hover:bg-gray-200 text-gray-600'
-                } transition-colors`}
+                    ? 'bg-[var(--color-primary)] text-white shadow-[0_0_12px_rgba(245,146,27,0.3)]'
+                    : 'bg-[rgba(255,255,255,0.04)] border border-[var(--color-border)] text-[var(--color-text-secondary)] hover:text-white'
+                }`}
               >
                 {page}
               </button>
@@ -293,10 +304,10 @@ const ScanHistory = forwardRef<ScanHistoryRefHandle, {}>(function ScanHistory(
             <button
               onClick={() => fetchHistory(currentPage + 1)}
               disabled={currentPage === totalPages}
-              className="p-2 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              className="p-1.5 rounded-lg bg-[rgba(255,255,255,0.04)] border border-[var(--color-border)] text-[var(--color-text-secondary)] hover:text-white disabled:opacity-30 disabled:cursor-not-allowed transition-all"
               aria-label="Next page"
             >
-              <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+              <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
                 <path fillRule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clipRule="evenodd" />
               </svg>
             </button>
@@ -312,14 +323,14 @@ export default ScanHistory;
 function getCategoryClass(category: string): string {
   const lowerCategory = category.toLowerCase();
   
-  if (lowerCategory.includes('cms')) return 'bg-blue-100 text-blue-800';
-  if (lowerCategory.includes('analytics')) return 'bg-purple-100 text-purple-800';
-  if (lowerCategory.includes('javascript')) return 'bg-yellow-100 text-yellow-800';
-  if (lowerCategory.includes('server')) return 'bg-green-100 text-green-800';
-  if (lowerCategory.includes('database')) return 'bg-red-100 text-red-800';
-  if (lowerCategory.includes('cdn')) return 'bg-indigo-100 text-indigo-800';
-  if (lowerCategory.includes('framework')) return 'bg-pink-100 text-pink-800';
-  if (lowerCategory.includes('ecommerce')) return 'bg-orange-100 text-orange-800';
+  if (lowerCategory.includes('cms')) return 'badge-blue';
+  if (lowerCategory.includes('analytics')) return 'badge-purple';
+  if (lowerCategory.includes('javascript')) return 'badge-yellow';
+  if (lowerCategory.includes('server')) return 'badge-green';
+  if (lowerCategory.includes('database')) return 'badge-red';
+  if (lowerCategory.includes('cdn')) return 'badge-indigo';
+  if (lowerCategory.includes('framework')) return 'badge-pink';
+  if (lowerCategory.includes('ecommerce')) return 'badge-orange';
   
-  return 'bg-gray-100 text-gray-800';
+  return 'badge-cyan';
 }

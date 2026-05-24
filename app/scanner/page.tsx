@@ -81,22 +81,29 @@ export default function ScannerPage() {
   };
   
   return (
-    <main>
+    <main className="min-h-screen bg-[var(--color-bg-base)] text-[var(--color-text-primary)]">
       <Navbar />
-      <div className="container mx-auto px-4 py-6">
-        <div className="grid grid-cols-12 gap-6">
+      <div className="container mx-auto px-4 py-8 animate-fadeIn">
+        <div className="grid grid-cols-12 gap-8">
           {/* Main Scanner Area */}
           <div className="col-span-12 xl:col-span-8">
-            <div className="bg-white rounded-xl shadow-md transition-all hover:shadow-lg mb-6">
-              <div className="p-6 border-b border-gray-200">
-                <h2 className="text-xl font-semibold text-gray-800">Technology Stack Detector</h2>
-                <p className="mt-1 text-gray-600">
-                  Analyze and detect technologies used in any website to find bugs at{' '}
-                  <a href="https://cve.mitre.org/" className="text-blue-600 hover:underline">OFFICIAL CVE</a>
+            <div className="glass-card mb-8 overflow-hidden relative">
+              {/* Top accent glow */}
+              <div className="absolute -left-12 -top-12 w-32 h-32 rounded-full bg-[var(--color-primary-glow)] filter blur-2xl pointer-events-none"></div>
+              
+              <div className="p-6 border-b border-[var(--color-border)] relative">
+                <h2 className="text-2xl font-extrabold bg-gradient-to-r from-white to-[var(--color-primary-light)] bg-clip-text text-transparent tracking-tight">
+                  Technology Stack Detector
+                </h2>
+                <p className="mt-2 text-[var(--color-text-secondary)] text-sm leading-relaxed">
+                  Analyze and detect technologies used in any website to find bugs and research vulnerabilities at the{' '}
+                  <a href="https://cve.mitre.org/" target="_blank" rel="noopener noreferrer" className="text-[var(--color-primary-light)] hover:text-[var(--color-primary)] font-semibold underline underline-offset-4 transition-colors">
+                    OFFICIAL CVE database
+                  </a>.
                 </p>
               </div>
 
-              <div className="p-6">
+              <div className="p-6 bg-[rgba(255,255,255,0.01)]">
                 <ScanForm 
                   onScan={handleScan} 
                   disabled={scanning} 
@@ -104,15 +111,17 @@ export default function ScannerPage() {
                 />
                 
                 {scanning && (
-                  <ScanProgress progress={progress} />
+                  <div className="mt-8">
+                    <ScanProgress progress={progress} />
+                  </div>
                 )}
                 
                 {!scanning && scanResults && (
-                  <>
+                  <div className="mt-8 space-y-8 animate-fadeIn">
                     <ScanResults results={scanResults} url={scannedUrl} />
                     {/* Add the subdomain scanner component for completed scans */}
                     <SubdomainScanner url={scannedUrl} />
-                  </>
+                  </div>
                 )}
               </div>
             </div>

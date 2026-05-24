@@ -6,6 +6,9 @@ import { ISubdomainScan } from '@/lib/schemas';
 import dns from 'dns';
 import { promisify } from 'util';
 
+export const runtime = 'nodejs';
+export const maxDuration = 60;
+
 const dnsLookup = promisify(dns.lookup);
 const dnsResolve = promisify(dns.resolve);
 
@@ -21,7 +24,7 @@ const COMMON_SUBDOMAINS = [
   'api2', 'devops', 'ci', 'cd', 'push', 'beta', 'devteam', 'engineering', 'marketing',
   'partners', 'sales', 'hr', 'legal', 'notifications', 'calendar', 'calendarapp',
   'resources', 'careers', 'docsapi', 'news', 'inbox', 'reports', 'events', 'tickets',
-  'docsportal', 'company', 'affiliate', 'referral', 'services', 'shopcart', 'affiliate',
+  'docsportal', 'company', 'affiliate', 'referral', 'services', 'shopcart',
   'external', 'project', 'managementapp', 'recovery', 'reset', 'restore', 'configuration',
   'backup', 'livechat', 'survey', 'surveytool', 'product', 'knowledgebase', 'statuspage',
   'customer', 'order', 'buy', 'contact', 'service', 'supportcenter', 'myaccount', 'secureportal',
@@ -39,33 +42,8 @@ const COMMON_SUBDOMAINS = [
   'request', 'cloudapi', 'resourceserver', 'teams', 'privateapi', 'group', 'userdata', 'paymentapi', 'payroll', 'adminapi',
   'sync', 'pushservice', 'appserver', 'storeapi', 'loadbalancer', 'assetmanagement', 'datastorage', 'sandbox',
   'testbed', 'cloudservice', 'prodapi', 'migration', 'testplatform', 'secureapi', 'userauth', 'authservice', 'feedback',
-  'performanceapi', 'logging', 'cache', 'memcache', 'databackup', 'useranalytics', 'realtime', 'pushnotificationsapi',
-  'prodserver', 'userfeedback', 'datastream', 'api4', 'api5', 'billingapi', 'audit', 'systemadmin', 'adminconsole',
-  'configapi', 'batch', 'webapi2', 'appupdate', 'pushapi', 'reportsapi', 'syncserver', 'inventory', 'geoapi',
-  'marketingapi', 'paymentgatewayapi', 'messaging', 'errors', 'debug', 'testlogs', 'reportsportal', 'docsapi2',
-  'connection', 'secureapp', 'apiservices', 'integrationsapi', 'securecheckout', 'syncapi', 'mediaserver', 'paymentservice',
-  'export', 'import', 'testdashboard', 'productapi', 'multimedia', 'taskmanager', 'pushnotifications2', 'cloudbackup', 'vpnservice',
-  'statistics', 'datavisualization', 'feedbackapi', 'api6', 'orderapi', 'devsandbox', 'api7', 'customerapi', 'managementservice',
-  'cloudbackupapi', 'datasync', 'loadtest', 'hosting', 'monitoringapi', 'datamigration', 'errorlog', 'usermanagement',
-  'usermetrics', 'fileupload', 'assetdelivery', 'contentdeliveryapi', 'cms', 'documentservice', 'editor', 'contentupload',
-  'videostream', 'assetupload', 'cdnapi', 'filesync', 'vps', 'userstats', 'webapp', 'appversion', 'productdelivery', 'productlog',
-  'websiteapi', 'ordertracking', 'uploadapi', 'apilog', 'streamingapi', 'deployment', 'mobileapp', 'appdeploy', 'servicehealth',
-  'apphealth', 'auditlog', 'versioncontrol', 'changes', 'rollback', 'testapp', 'verification', 'productreview', 'contentapi2',
-  'audiomanagement', 'datatransfer', 'usersegmentation', 'cdnapiservices', 'searchservice', 'realtimeapi', 'api8', 'cloudsync',
-  'usersync', 'userlogs', 'trackingapi', 'datapipeline', 'metricsapi', 'distributedsystem', 'cloudupdate', 'datasecurity',
-  'securityaudit', 'securityapi', 'appsupport', 'loginservice', 'contentmonitoring', 'devlogging', 'productapi2', 'localserver',
-  'datavisualizationapi', 'orderservice', 'contentdeliveryservice', 'uploadservice', 'connectivity', 'servermonitoring', 'datadelete',
-  'reportservice', 'syncengine', 'productapi3', 'userinterface', 'uiapi', 'assettracker', 'assetmanagementapi', 'productmanager',
-  'socialintegration', 'inboxapi', 'customerfeedback', 'eventmanagement', 'customeronboarding', 'ordertrackingapi', 'paymentprocessing',
-  'reportingservice', 'admininterface', 'cloudintegration', 'sessionmanagement', 'serverhealth', 'logmonitoring', 'paymentstatus', 'errorapi',
-  'databreach', 'threatdetection', 'contentapi3', 'identitymanagement', 'fraudprevention', 'sslservice', 'securityendpoint', 'scans',
-  'credentialapi', 'pen-test', 'backdoor', 'encryptservice', 'iptracking', 'malware', 'spam', 'ransomware', 'authverification', 'anonymize',
-  'dbsync', 'logfiles', 'trace', 'locationtracking', 'networkmonitoring', 'datacentermanagement', 'securenetwork', 'ipapi', 'contentfilter',
-  'usertracking', 'cacheapi', 'cdnservice', 'distlog', 'networkspeed', 'forwardproxy', 'reverseproxy', 'dataload', 'dnsupdate',
-  'encryptedapi', 'usersession', 'transactionapi', 'sso', 'multifactor', 'iam', 'riskmanagement', 'dataprivacy', 'dataprotection'
+  'sso', 'multifactor', 'iam', 'cms', 'editor', 'vps', 'webapp', 'deployment', 'mobileapp'
 ];
-
-
 
 
 const CLOUDFLARE_IP_RANGES = [
@@ -172,11 +150,66 @@ interface SubdomainData {
   isCloudflare: boolean;
 }
 
+// =============================================================================
+//  crt.sh — Free Certificate Transparency subdomain discovery (no API key!)
+// =============================================================================
+
+async function getCrtShSubdomains(domain: string): Promise<string[]> {
+  try {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 15000);
+
+    const response = await fetch(
+      `https://crt.sh/?q=%25.${encodeURIComponent(domain)}&output=json`,
+      {
+        headers: { 'User-Agent': 'Mozilla/5.0' },
+        signal: controller.signal,
+      }
+    );
+
+    clearTimeout(timeoutId);
+
+    if (!response.ok) return [];
+
+    const data = await response.json();
+
+    if (!Array.isArray(data)) return [];
+
+    const subdomains = new Set<string>();
+
+    for (const entry of data) {
+      if (entry.name_value) {
+        // crt.sh can return multiple names separated by newlines
+        const names = entry.name_value.split('\n');
+        for (const name of names) {
+          const cleaned = name.trim().toLowerCase();
+          // Skip wildcards and the root domain itself
+          if (
+            cleaned &&
+            !cleaned.startsWith('*.') &&
+            cleaned !== domain &&
+            cleaned.endsWith(`.${domain}`)
+          ) {
+            subdomains.add(cleaned);
+          }
+        }
+      }
+    }
+
+    console.log(`[crt.sh] Found ${subdomains.size} subdomains for ${domain}`);
+    return Array.from(subdomains);
+  } catch (error) {
+    console.error('crt.sh error:', error);
+    return [];
+  }
+}
+
 async function findSubdomainsWithIPs(domain: string): Promise<SubdomainData[]> {
   const foundSubdomains: SubdomainData[] = [];
   const subdomainsList: string[] = [];
   const promises: Promise<void>[] = [];
 
+  // Source 1: DNS brute-force with common subdomain names
   for (const sub of COMMON_SUBDOMAINS) {
     const subdomain = `${sub}.${domain}`;
 
@@ -189,6 +222,22 @@ async function findSubdomainsWithIPs(domain: string): Promise<SubdomainData[]> {
     promises.push(promise);
   }
 
+  // Source 2: crt.sh — FREE Certificate Transparency lookup (no API key needed)
+  const crtShPromise = getCrtShSubdomains(domain)
+    .then(subdomains => {
+      for (const sub of subdomains) {
+        if (!subdomainsList.includes(sub)) {
+          subdomainsList.push(sub);
+        }
+      }
+    })
+    .catch(err => {
+      console.error('crt.sh error:', err);
+    });
+
+  promises.push(crtShPromise);
+
+  // Source 3: SecurityTrails API (optional — only if API key is configured)
   const securityTrailsApiKey = process.env.SECURITY_TRAILS_API_KEY;
   if (securityTrailsApiKey) {
     const securityTrailsPromise = getSecurityTrailsSubdomains(domain, securityTrailsApiKey)
@@ -204,7 +253,10 @@ async function findSubdomainsWithIPs(domain: string): Promise<SubdomainData[]> {
 
   await Promise.all(promises);
 
-  const ipPromises = subdomainsList.map(async (subdomain) => {
+  // Deduplicate
+  const uniqueSubdomains = [...new Set(subdomainsList)];
+
+  const ipPromises = uniqueSubdomains.map(async (subdomain) => {
     try {
       const ipAddresses = await resolveIPs(subdomain);
       const isCloudflare = ipAddresses.some(ip => isCloudflareIp(ip));
@@ -223,7 +275,7 @@ async function findSubdomainsWithIPs(domain: string): Promise<SubdomainData[]> {
             response.headers.has('cf-request-id');
         }
       } catch (error) {
-        console.error('Error fetching Cloudflare headers:', error);
+        // Cloudflare header check is optional, ignore errors
       }
 
       foundSubdomains.push({

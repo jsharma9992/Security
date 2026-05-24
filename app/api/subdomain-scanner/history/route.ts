@@ -4,6 +4,8 @@ import { authOptions } from '@/app/api/auth/options';
 
 import clientPromise from '@/lib/mongodb';
 
+export const runtime = 'nodejs';
+
 export async function GET(req: NextRequest) {
   try {
     const session = await getServerSession(authOptions);

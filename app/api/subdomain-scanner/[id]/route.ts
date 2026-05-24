@@ -4,9 +4,11 @@ import { authOptions } from '@/app/api/auth/options';
 import clientPromise from '@/lib/mongodb';
 import { ObjectId } from 'mongodb';
 
+export const runtime = 'nodejs';
+
 export async function GET(
   req: NextRequest, 
-  { params }: { params: { id: string } }
+  context: { params: Promise<{ id: string }> }
 ) {
   try {
     const session = await getServerSession(authOptions);
@@ -18,7 +20,7 @@ export async function GET(
       );
     }
     
-    const scanId = params.id;
+    const { id: scanId } = await context.params;
     
     if (!scanId || !ObjectId.isValid(scanId)) {
       return NextResponse.json(

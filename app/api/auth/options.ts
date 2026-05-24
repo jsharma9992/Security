@@ -5,11 +5,11 @@ let client: MongoClient
 let clientPromise: Promise<MongoClient>
 
 if (!process.env.MONGO_URI) {
-    throw new Error("Please add your Mongo URI to .env file")
+    clientPromise = Promise.reject(new Error("Please add your Mongo URI to .env file"))
+} else {
+    client = new MongoClient(process.env.MONGO_URI)
+    clientPromise = client.connect()
 }
-
-client = new MongoClient(process.env.MONGO_URI)
-clientPromise = client.connect()
 
 export const authOptions = {
     providers: [

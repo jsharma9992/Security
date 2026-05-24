@@ -1,4 +1,5 @@
 import { MongoClient } from 'mongodb'
+//Get-Service -Name MongoDB  to start the mongodb
 
 const uri = process.env.MONGO_URI
 const options = {}
@@ -7,11 +8,9 @@ let client
 let clientPromise: Promise<MongoClient>
 
 if (!uri) {
-    throw new Error('Please add your Mongo URI to .env.local')
-}
-
-if (process.env.NODE_ENV === 'development') {
-    let globalWithMongo = global as typeof globalThis & {
+    clientPromise = Promise.reject(new Error('Please add your Mongo URI to .env.local'))
+} else if (process.env.NODE_ENV === 'development') {
+    const globalWithMongo = global as typeof globalThis & {
         _mongoClientPromise?: Promise<MongoClient>
     }
 
