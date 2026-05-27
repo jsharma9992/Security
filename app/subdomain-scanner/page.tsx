@@ -85,7 +85,7 @@ export default function SubdomainScannerPage() {
   };
 
   return (
-    <main className="min-h-screen bg-[var(--color-bg-base)] text-[var(--color-text-primary)]">
+    <main className="min-h-screen bg-white text-slate-900">
       <Navbar />
       <div className="container mx-auto px-4 py-8 animate-fadeIn">
         <div className="grid grid-cols-12 gap-8">
@@ -96,7 +96,7 @@ export default function SubdomainScannerPage() {
               <div className="absolute -left-12 -top-12 w-32 h-32 rounded-full bg-[var(--color-primary-glow)] filter blur-2xl pointer-events-none"></div>
               
               <div className="p-6 border-b border-[var(--color-border)] relative">
-                <h2 className="text-2xl font-extrabold bg-gradient-to-r from-white to-[var(--color-primary-light)] bg-clip-text text-transparent tracking-tight">
+                <h2 className="text-2xl font-extrabold bg-gradient-to-r from-slate-900 to-[var(--color-primary-light)] bg-clip-text text-transparent tracking-tight">
                   Subdomain Scanner
                 </h2>
                 <p className="mt-2 text-[var(--color-text-secondary)] text-sm leading-relaxed">

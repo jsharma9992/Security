@@ -21,33 +21,37 @@ export default function Navbar() {
     setIsMenuOpen(!isMenuOpen)
   }
 
-  const navLinkStyle = "relative py-2 px-3 text-sm font-medium transition-all duration-300 rounded-lg hover:text-[#F5921B] hover:bg-[rgba(245,146,27,0.08)]"
+  const navLinkStyle = "relative py-2 px-3 text-sm font-medium text-slate-700 transition-all duration-300 rounded-lg hover:text-[#F5921B] hover:bg-[rgba(245,146,27,0.08)]"
 
   return (
     <nav
       className={`sticky top-0 z-50 transition-all duration-500 ${
         scrolled
-          ? 'bg-[rgba(10,10,15,0.85)] backdrop-blur-xl shadow-[0_4px_30px_rgba(0,0,0,0.3)] border-b border-[rgba(255,255,255,0.06)]'
-          : 'bg-[rgba(10,10,15,0.6)] backdrop-blur-md border-b border-transparent'
+          ? 'bg-[rgba(255,255,255,0.92)] backdrop-blur-xl shadow-[0_4px_24px_rgba(15,23,42,0.08)] border-b border-[rgba(15,23,42,0.08)]'
+          : 'bg-[rgba(255,255,255,0.8)] backdrop-blur-md border-b border-transparent'
       }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
           {/* Logo */}
-          <Link href="/" className="flex items-center gap-3 group">
+          <Link href="/" className="flex items-center gap-2.5 group">
             <div className="relative">
-              <div className="absolute -inset-1 rounded-full bg-gradient-to-r from-[#F5921B] to-[#FF6B35] opacity-0 group-hover:opacity-30 blur-md transition-opacity duration-500" />
+              <div className="absolute -inset-1.5 rounded-full bg-gradient-to-r from-[#F5921B] to-[#FF6B35] opacity-0 group-hover:opacity-30 blur-md transition-opacity duration-500" />
               <Image
                 src="/3.png"
-                alt="73SEC Logo"
-                width={38}
-                height={38}
-                className="relative rounded-lg transition-transform duration-300 group-hover:scale-110"
+                alt="Security Logo"
+                width={46}
+                height={46}
+                className="relative rounded-lg transition-transform duration-300 group-hover:scale-105 shrink-0"
               />
             </div>
-            <span className="hidden sm:block text-base font-bold tracking-tight">
-              <span className="gradient-text">73Sec</span>
-              <span className="text-[#8888A0] font-normal ml-1.5 text-sm">Security, Redefined.</span>
+            <span className="hidden sm:flex flex-col justify-center leading-none tracking-tight">
+              <span className="text-[1.15rem] font-bold">
+                <span className="gradient-text">Security</span>
+              </span>
+              <span className="mt-1 text-[0.8rem] font-normal text-slate-500 whitespace-nowrap">
+                Security, Redefined.
+              </span>
             </span>
           </Link>
 
@@ -57,10 +61,10 @@ export default function Navbar() {
             onClick={toggleMenu}
             aria-label="Toggle menu"
           >
-            <div className="relative w-5 h-4 flex flex-col justify-between">
-              <span className={`block h-0.5 w-full bg-[#F0F0F5] rounded-full transition-all duration-300 origin-center ${isMenuOpen ? 'rotate-45 translate-y-[7px]' : ''}`} />
-              <span className={`block h-0.5 w-full bg-[#F0F0F5] rounded-full transition-all duration-300 ${isMenuOpen ? 'opacity-0 scale-0' : ''}`} />
-              <span className={`block h-0.5 w-full bg-[#F0F0F5] rounded-full transition-all duration-300 origin-center ${isMenuOpen ? '-rotate-45 -translate-y-[7px]' : ''}`} />
+              <div className="relative w-5 h-4 flex flex-col justify-between">
+              <span className={`block h-0.5 w-full bg-slate-800 rounded-full transition-all duration-300 origin-center ${isMenuOpen ? 'rotate-45 translate-y-[7px]' : ''}`} />
+              <span className={`block h-0.5 w-full bg-slate-800 rounded-full transition-all duration-300 ${isMenuOpen ? 'opacity-0 scale-0' : ''}`} />
+              <span className={`block h-0.5 w-full bg-slate-800 rounded-full transition-all duration-300 origin-center ${isMenuOpen ? '-rotate-45 -translate-y-[7px]' : ''}`} />
             </div>
           </button>
 
@@ -92,9 +96,9 @@ export default function Navbar() {
                   Subdomains
                 </Link>
 
-                <div className="w-px h-8 bg-[rgba(255,255,255,0.08)] mx-2" />
+                <div className="w-px h-8 bg-[rgba(15,23,42,0.08)] mx-2" />
 
-                <div className="flex items-center gap-3 ml-2">
+                <div className="flex items-center gap-4 ml-6">
                   <div className="flex items-center gap-2.5">
                     {session.user?.image ? (
                       <img
@@ -102,20 +106,21 @@ export default function Navbar() {
                         alt={session.user.name || 'User'}
                         width={32}
                         height={32}
-                        className="rounded-full ring-2 ring-[rgba(245,146,27,0.3)] ring-offset-2 ring-offset-[#0a0a0f]"
+                        className="rounded-full ring-2 ring-[rgba(245,146,27,0.3)] ring-offset-2 ring-offset-white"
                       />
                     ) : (
                       <div className="w-8 h-8 rounded-full bg-gradient-to-br from-[#F5921B] to-[#FF6B35] flex items-center justify-center text-sm font-semibold text-white">
                         {session.user?.name?.charAt(0) || 'U'}
                       </div>
                     )}
-                    <span className="text-sm font-medium text-[#F0F0F5] max-w-[120px] truncate">
+                    <span className="text-sm font-medium text-slate-900 max-w-[120px] truncate">
                       {session.user?.name}
                     </span>
                   </div>
                   <button
                     onClick={() => signOut({ callbackUrl: '/' })}
-                    className="px-3 py-1.5 text-xs font-medium rounded-lg bg-[rgba(239,68,68,0.1)] text-[#F87171] border border-[rgba(239,68,68,0.2)] hover:bg-[rgba(239,68,68,0.2)] transition-all duration-300"
+                    className="px-5 py-1.5 text-sm font-semibold rounded-full bg-white text-slate-700 border border-[rgba(15,23,42,0.08)] shadow-sm hover:shadow-md hover:scale-[1.02] transform-gpu transition-transform duration-200 focus:outline-none focus:ring-2 focus:ring-[rgba(245,146,27,0.12)]"
+                    title="Sign out"
                   >
                     Sign out
                   </button>
@@ -123,7 +128,7 @@ export default function Navbar() {
               </>
             ) : (
               <button
-                onClick={() => signIn()}
+                onClick={() => signIn('google', { callbackUrl: '/dashboard' })}
                 className="btn-primary text-sm px-5 py-2"
               >
                 <span>Sign in</span>
@@ -139,14 +144,14 @@ export default function Navbar() {
           isMenuOpen ? 'max-h-[500px] opacity-100' : 'max-h-0 opacity-0'
         }`}
       >
-        <div className="px-4 pb-4 pt-2 space-y-1 border-t border-[rgba(255,255,255,0.06)] bg-[rgba(10,10,15,0.95)] backdrop-blur-xl">
+              <div className="px-4 pb-4 pt-2 space-y-1 border-t border-[rgba(15,23,42,0.08)] bg-[rgba(255,255,255,0.96)] backdrop-blur-xl">
           {loading ? (
             <div className="flex items-center justify-center py-4">
               <div className="spinner-sm" />
             </div>
           ) : session ? (
             <div className="animate-slideDown space-y-1">
-              <div className="flex items-center gap-3 p-3 mb-2 rounded-xl bg-[rgba(255,255,255,0.03)]">
+              <div className="flex items-center gap-3 p-3 mb-2 rounded-xl bg-[rgba(15,23,42,0.03)]">
                 {session.user?.image ? (
                   <img
                     src={session.user.image}
@@ -161,8 +166,8 @@ export default function Navbar() {
                   </div>
                 )}
                 <div>
-                  <p className="text-sm font-medium text-[#F0F0F5]">{session.user?.name}</p>
-                  <p className="text-xs text-[#8888A0]">{session.user?.email}</p>
+                  <p className="text-sm font-medium text-slate-900">{session.user?.name}</p>
+                  <p className="text-xs text-slate-500">{session.user?.email}</p>
                 </div>
               </div>
 
@@ -179,7 +184,7 @@ export default function Navbar() {
               <hr className="divider my-2" />
               <button
                 onClick={() => signOut({ callbackUrl: '/' })}
-                className="w-full py-2.5 px-3 text-sm font-medium rounded-lg text-[#F87171] hover:bg-[rgba(239,68,68,0.1)] transition-all text-left"
+                className="w-full py-3 px-4 text-sm font-semibold rounded-full text-slate-700 border border-[rgba(15,23,42,0.06)] bg-white hover:bg-slate-50 transition-all"
               >
                 Sign out
               </button>
@@ -187,7 +192,7 @@ export default function Navbar() {
           ) : (
             <div className="py-3">
               <button
-                onClick={() => signIn()}
+                onClick={() => signIn('google', { callbackUrl: '/dashboard' })}
                 className="btn-primary w-full text-sm py-2.5 text-center"
               >
                 <span>Sign in</span>

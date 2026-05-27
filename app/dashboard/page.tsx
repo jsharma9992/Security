@@ -28,10 +28,10 @@ export default function Dashboard() {
   }
 
   return (
-    <main className="min-h-screen bg-[var(--color-bg-base)] text-[var(--color-text-primary)]">
+    <main className="min-h-screen bg-white text-slate-900">
       <Navbar />
       <div className="max-w-7xl mx-auto p-6 animate-fadeIn">
-        <h1 className="text-3xl font-extrabold mb-8 tracking-tight bg-gradient-to-r from-white via-[var(--color-primary-light)] to-[var(--color-primary)] bg-clip-text text-transparent">
+        <h1 className="text-3xl font-extrabold mb-8 tracking-tight bg-gradient-to-r from-slate-900 via-[var(--color-primary-light)] to-[var(--color-primary)] bg-clip-text text-transparent">
           Dashboard
         </h1>
         

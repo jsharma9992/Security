@@ -5,25 +5,23 @@ import { useSearchParams } from 'next/navigation'
 import { useState, Suspense } from 'react'
 import Image from 'next/image'
 
-// Create a client component that uses searchParams
 function SignInContent() {
     const [isLoading, setIsLoading] = useState(false)
     const searchParams = useSearchParams()
-    const callbackUrl = searchParams.get('callbackUrl') || '/'
+    const callbackUrl = searchParams.get('callbackUrl') || '/dashboard'
     const error = searchParams.get('error')
 
     return (
-        <div className="w-full max-w-md p-8 space-y-8 glass-card relative overflow-hidden animate-slideUp">
-            {/* Subtle background glow */}
+        <div className="w-full max-w-md p-8 space-y-8 glass-card relative overflow-hidden animate-slideUp z-10">
             <div className="absolute -right-16 -top-16 w-36 h-36 rounded-full bg-[var(--color-primary-glow)] filter blur-3xl pointer-events-none"></div>
-            
+
             <div className="text-center relative">
                 <div className="flex justify-center mb-6">
                     <div className="relative">
                         <div className="absolute -inset-2 rounded-full bg-[var(--color-primary-glow)] opacity-30 blur-xl animate-pulse"></div>
                         <Image
                             src="/3.png"
-                            alt="73SEC Logo"
+                            alt="Security Logo"
                             width={120}
                             height={120}
                             priority
@@ -31,10 +29,10 @@ function SignInContent() {
                         />
                     </div>
                 </div>
-                <h1 className="text-2xl font-black text-[var(--color-text-primary)]">
-                    Welcome to <span className="gradient-text">73SEC</span>
+                <h1 className="text-2xl font-black text-slate-900">
+                    Welcome to <span className="gradient-text">Security</span>
                 </h1>
-                <p className="mt-2 text-sm text-[var(--color-text-secondary)]">Sign in to access your security intelligence suite</p>
+                <p className="mt-2 text-sm text-slate-600">Sign in to access your security intelligence suite</p>
             </div>
 
             {error && (
@@ -79,13 +77,12 @@ function SignInContent() {
 
 export default function SignIn() {
     return (
-        <div className="min-h-screen bg-[var(--color-bg-base)] flex flex-col items-center justify-center p-5 relative overflow-hidden">
-            {/* Background Glow Elements */}
+        <div className="min-h-screen bg-white flex flex-col items-center justify-center p-5 relative overflow-hidden">
             <div className="absolute top-[-10%] left-[-10%] w-[350px] h-[350px] rounded-full bg-[rgba(245,146,27,0.04)] blur-[100px] pointer-events-none"></div>
             <div className="absolute bottom-[-10%] right-[-10%] w-[400px] h-[400px] rounded-full bg-[rgba(255,107,53,0.03)] blur-[120px] pointer-events-none"></div>
 
             <Suspense fallback={
-                <div className="w-full max-w-md p-8 glass-card flex flex-col items-center justify-center min-h-[300px]">
+                <div className="w-full max-w-md p-8 glass-card flex flex-col items-center justify-center min-h-[300px] relative z-10">
                     <div className="spinner mb-3"></div>
                     <p className="text-sm text-[var(--color-text-secondary)]">Preparing secure sign in...</p>
                 </div>

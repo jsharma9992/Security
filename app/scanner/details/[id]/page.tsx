@@ -69,10 +69,10 @@ export default function ScanDetailsPage({ params }: { params: { id: string } }) 
   };
   
   return (
-    <main>
+    <main className="min-h-screen bg-white text-slate-900">
       <Navbar />
       <div className="container mx-auto px-4 py-6">
-        <div className="bg-white rounded-xl shadow-md p-6">
+        <div className="bg-white rounded-xl shadow-md p-6 border border-slate-200">
           <div className="mb-6 flex items-center justify-between">
             <h1 className="text-2xl font-bold text-gray-800">Scan Details</h1>
             <button

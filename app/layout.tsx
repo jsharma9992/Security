@@ -3,9 +3,9 @@ import "./globals.css";
 import Providers from "./providers";
 
 export const metadata: Metadata = {
-  title: "73SEC — Security, Redefined",
+  title: "Security Platform — Security, Redefined",
   description: "Your comprehensive cybersecurity platform for vulnerability scanning, subdomain discovery, and technology detection.",
-  keywords: "cybersecurity, vulnerability scanner, subdomain scanner, technology detector, 73SEC",
+  keywords: "cybersecurity, vulnerability scanner, subdomain scanner, technology detector",
 };
 
 export default function RootLayout({
@@ -23,7 +23,7 @@ export default function RootLayout({
           rel="stylesheet"
         />
       </head>
-      <body className="antialiased">
+      <body className="antialiased bg-white text-slate-900 relative">
         <Providers>{children}</Providers>
       </body>
     </html>
