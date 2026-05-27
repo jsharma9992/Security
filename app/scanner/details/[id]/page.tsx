@@ -11,6 +11,18 @@ interface Technology {
   confidence: number;
   details?: string;
   icon_url?: string;
+  vulnerabilities?: CVEFinding[];
+}
+
+interface CVEFinding {
+  id: string;
+  summary: string;
+  severity: string;
+  score?: number;
+  published: string;
+  updated: string;
+  url: string;
+  references: string[];
 }
 
 interface ScanDetails {
@@ -166,6 +178,32 @@ export default function ScanDetailsPage({ params }: { params: { id: string } }) 
                                 </div>
                               )}
                               {tech.details && <p className="text-sm text-gray-600 mt-2">{tech.details}</p>}
+                              {tech.vulnerabilities && tech.vulnerabilities.length > 0 && (
+                                <div className="mt-3 space-y-2">
+                                  {tech.vulnerabilities.slice(0, 3).map((vulnerability) => (
+                                    <a
+                                      key={vulnerability.id}
+                                      href={vulnerability.url}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="block rounded-lg border border-orange-200 bg-orange-50 px-3 py-2 text-xs text-gray-700 hover:border-orange-300 hover:bg-orange-100 transition-colors"
+                                    >
+                                      <div className="flex items-center justify-between gap-2">
+                                        <span className="font-semibold text-orange-700">{vulnerability.id}</span>
+                                        <span className="rounded-full bg-white px-2 py-0.5 text-[10px] uppercase tracking-wide text-gray-600 border border-orange-100">
+                                          {vulnerability.severity}
+                                        </span>
+                                      </div>
+                                      {vulnerability.score !== undefined && (
+                                        <p className="mt-1 text-[10px] text-gray-500">CVSS {vulnerability.score}</p>
+                                      )}
+                                      {vulnerability.summary && (
+                                        <p className="mt-1 text-[11px] leading-relaxed text-gray-600 line-clamp-3">{vulnerability.summary}</p>
+                                      )}
+                                    </a>
+                                  ))}
+                                </div>
+                              )}
                             </div>
                           </div>
                         ))}

@@ -5,6 +5,18 @@ export interface ITechnology {
   confidence: number;
   details?: string;
   icon_url?: string;
+  vulnerabilities?: ICVEFinding[];
+}
+
+export interface ICVEFinding {
+  id: string;
+  summary: string;
+  severity: string;
+  score?: number;
+  published: string;
+  updated: string;
+  url: string;
+  references: string[];
 }
 
 export interface IScan {

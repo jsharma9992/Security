@@ -9,6 +9,18 @@ interface Technology {
   details?: string;
   icon_url?: string;
   category: string;
+  vulnerabilities?: CVEFinding[];
+}
+
+interface CVEFinding {
+  id: string;
+  summary: string;
+  severity: string;
+  score?: number;
+  published: string;
+  updated: string;
+  url: string;
+  references: string[];
 }
 
 interface ScanResultsProps {
@@ -152,6 +164,29 @@ export default function ScanResults({ results, url }: ScanResultsProps) {
                           </div>
                         )}
                         {tech.details && <p className="text-xs text-[#8888A0] mt-1 truncate">{tech.details}</p>}
+                        {tech.vulnerabilities && tech.vulnerabilities.length > 0 && (
+                          <div className="mt-2 space-y-1.5">
+                            {tech.vulnerabilities.slice(0, 3).map((vulnerability) => (
+                              <a
+                                key={vulnerability.id}
+                                href={vulnerability.url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="block rounded-lg border border-[rgba(245,146,27,0.12)] bg-[rgba(245,146,27,0.06)] px-2.5 py-2 text-xs text-[#F0F0F5] hover:border-[rgba(245,146,27,0.28)] hover:bg-[rgba(245,146,27,0.1)] transition-colors"
+                              >
+                                <div className="flex items-center justify-between gap-2">
+                                  <span className="font-semibold text-[#F5921B]">{vulnerability.id}</span>
+                                  <span className="shrink-0 rounded-full bg-[rgba(255,255,255,0.05)] px-2 py-0.5 text-[10px] uppercase tracking-wide text-[#C7CBD6]">
+                                    {vulnerability.severity}
+                                  </span>
+                                </div>
+                                {vulnerability.score !== undefined && (
+                                  <p className="mt-1 text-[10px] text-[#8888A0]">CVSS {vulnerability.score}</p>
+                                )}
+                              </a>
+                            ))}
+                          </div>
+                        )}
                       </div>
                     </div>
                   ))}

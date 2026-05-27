@@ -56,7 +56,8 @@ export async function GET(
           version: tech.version,
           confidence: tech.confidence,
           details: tech.details,
-          icon_url: tech.icon_url
+          icon_url: tech.icon_url,
+          vulnerabilities: tech.vulnerabilities || []
         });
       });
     }

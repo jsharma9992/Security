@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/app/api/auth/options';
 import getMongoClientPromise from '@/lib/mongodb';
-import { IScan, ITechnology } from '@/lib/schemas';
+import { ICVEFinding, IScan, ITechnology } from '@/lib/schemas';
 
 export const runtime = 'nodejs';
 export const maxDuration = 60;
@@ -96,6 +96,9 @@ interface FetchedPage {
   links: string[];
   generators: string[];
 }
+
+const CVE_LOOKUP_CACHE = new Map<string, ICVEFinding[]>();
+const CVE_LOOKUP_LIMIT = 5;
 
 async function fetchPage(targetUrl: string): Promise<FetchedPage> {
   const controller = new AbortController();
@@ -1005,11 +1008,140 @@ async function performScan(targetUrl: string): Promise<ITechnology[]> {
       }
     }
 
-    return detected;
+    return await enrichTechnologiesWithCves(detected);
   } catch (error) {
     console.error('Scan error:', error);
     throw error;
   }
+}
+
+async function enrichTechnologiesWithCves(technologies: ITechnology[]): Promise<ITechnology[]> {
+  if (technologies.length === 0) {
+    return technologies;
+  }
+
+  const prioritizedTechnologies = [...technologies]
+    .sort((left, right) => right.confidence - left.confidence)
+    .slice(0, CVE_LOOKUP_LIMIT);
+
+  const prioritizedKeys = new Set(
+    prioritizedTechnologies.map(tech => `${tech.name.toLowerCase()}::${tech.version?.toLowerCase() || ''}`)
+  );
+
+  return Promise.all(
+    technologies.map(async (technology) => {
+      const lookupKey = `${technology.name.toLowerCase()}::${technology.version?.toLowerCase() || ''}`;
+
+      if (!prioritizedKeys.has(lookupKey)) {
+        return technology;
+      }
+
+      const vulnerabilities = await lookupCvesForTechnology(technology);
+
+      if (vulnerabilities.length === 0) {
+        return technology;
+      }
+
+      return {
+        ...technology,
+        vulnerabilities,
+      };
+    })
+  );
+}
+
+async function lookupCvesForTechnology(technology: ITechnology): Promise<ICVEFinding[]> {
+  const cacheKey = `${technology.name.toLowerCase()}::${technology.version?.toLowerCase() || ''}`;
+  const cached = CVE_LOOKUP_CACHE.get(cacheKey);
+
+  if (cached) {
+    return cached;
+  }
+
+  const keyword = [technology.name, technology.version].filter(Boolean).join(' ').trim();
+
+  if (!keyword) {
+    return [];
+  }
+
+  const endpoint = new URL('https://services.nvd.nist.gov/rest/json/cves/2.0');
+  endpoint.searchParams.set('keywordSearch', keyword);
+  endpoint.searchParams.set('resultsPerPage', '5');
+
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 10000);
+
+  try {
+    const response = await fetch(endpoint, {
+      headers: {
+        'User-Agent': '73secweb/1.0',
+        'Accept': 'application/json',
+      },
+      signal: controller.signal,
+    });
+
+    clearTimeout(timeoutId);
+
+    if (!response.ok) {
+      return [];
+    }
+
+    const data = await response.json();
+    const rawVulnerabilities = Array.isArray(data?.vulnerabilities) ? data.vulnerabilities : [];
+    const normalized = rawVulnerabilities
+      .map((entry: any) => normalizeCveEntry(entry))
+      .filter((entry: ICVEFinding | null): entry is ICVEFinding => Boolean(entry));
+
+    CVE_LOOKUP_CACHE.set(cacheKey, normalized);
+    return normalized;
+  } catch (error) {
+    clearTimeout(timeoutId);
+    return [];
+  }
+}
+
+function normalizeCveEntry(entry: any): ICVEFinding | null {
+  const cve = entry?.cve;
+
+  if (!cve?.id) {
+    return null;
+  }
+
+  const englishDescription = Array.isArray(cve.descriptions)
+    ? cve.descriptions.find((description: any) => description?.lang === 'en')?.value || ''
+    : '';
+
+  const severityMetric =
+    cve.metrics?.cvssMetricV31?.[0] ||
+    cve.metrics?.cvssMetricV30?.[0] ||
+    cve.metrics?.cvssMetricV2?.[0] ||
+    null;
+
+  const score = severityMetric?.cvssData?.baseScore;
+  const severity = severityMetric?.baseSeverity || (typeof score === 'number' ? mapScoreToSeverity(score) : 'UNKNOWN');
+
+  const references = Array.isArray(cve.references)
+    ? cve.references.map((reference: any) => reference?.url).filter(Boolean)
+    : [];
+
+  return {
+    id: cve.id,
+    summary: englishDescription,
+    severity,
+    score,
+    published: cve.published || '',
+    updated: cve.lastModified || '',
+    url: `https://nvd.nist.gov/vuln/detail/${cve.id}`,
+    references,
+  };
+}
+
+function mapScoreToSeverity(score: number): string {
+  if (score >= 9.0) return 'CRITICAL';
+  if (score >= 7.0) return 'HIGH';
+  if (score >= 4.0) return 'MEDIUM';
+  if (score > 0) return 'LOW';
+  return 'UNKNOWN';
 }
 
 function getIconUrl(techName: string): string {
